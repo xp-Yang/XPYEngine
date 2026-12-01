@@ -243,7 +243,7 @@ std::shared_ptr<MeshGeometry> ModelImporter::loadMeshGeometry(aiMesh *mesh)
             Vec3 t(mesh->mTangents[i].x, mesh->mTangents[i].y, mesh->mTangents[i].z);
             Vec3 b(mesh->mBitangents[i].x, mesh->mBitangents[i].y, mesh->mBitangents[i].z);
             // 手性：镜像 UV 处 assimp 的 bitangent 与 cross(N,T) 反向，记 w=-1 供着色器还原副切线。
-            float handedness = (glm::dot(glm::cross(vertex.normal, t), b) < 0.0f) ? -1.0f : 1.0f;
+            float handedness = (Math::Dot(Math::Cross(vertex.normal, t), b) < 0.0f) ? -1.0f : 1.0f;
             vertex.tangent = Vec4(t, handedness);
         }
 

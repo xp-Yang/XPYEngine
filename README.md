@@ -75,7 +75,7 @@ Debug Window 中查看 GBuffer、SceneColor 等中间资源与 Pass 执行顺序
 | 图形与窗口 | glad、glfw |
 | GUI | imgui、ImGuizmo |
 | 资源 | stb、assimp |
-| 数学与工具 | glm、spdlog、json11 |
+| 数学与工具 | 自研 `Base/Math`、spdlog、json11 |
 | 反射 / 序列化 | TinyReflection |
 
 ## 构建

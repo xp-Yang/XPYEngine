@@ -32,8 +32,8 @@ namespace
     SelectionRect selectionRectOf(const Vec2& start, const Vec2& end)
     {
         return {
-            glm::min(start, end),
-            glm::max(start, end)
+            Math::Min(start, end),
+            Math::Max(start, end)
         };
     }
 
@@ -52,8 +52,8 @@ namespace
         {
             if (vertex_index < 0 || vertex_index >= static_cast<int>(vertices.size()))
                 return;
-            bounds.min = glm::min(bounds.min, vertices[vertex_index].position);
-            bounds.max = glm::max(bounds.max, vertices[vertex_index].position);
+            bounds.min = Math::Min(bounds.min, vertices[vertex_index].position);
+            bounds.max = Math::Max(bounds.max, vertices[vertex_index].position);
             bounds.valid = true;
         };
 
@@ -237,15 +237,15 @@ void CameraManipulator::onMouseUpdate(double delta_x, double delta_y, MouseButto
         if (mouse_button == MouseButton::Right)
         {
             auto rotate_Y = Math::Rotate(-(float)(0.3f * delta_x * RatationSensitivity), CameraComponent::global_up);
-            camera.pos = rotate_Y * Vec4(camera.pos, 1.0f);
-            camera.direction = rotate_Y * Vec4(camera.direction, 1.0f);
+            camera.pos = Vec3(rotate_Y * Vec4(camera.pos, 1.0f));
+            camera.direction = Vec3(rotate_Y * Vec4(camera.direction, 1.0f));
             camera.direction = Math::Normalize(camera.direction);
             camera.upDirection = Vec3(rotate_Y * Vec4(camera.upDirection, 1.0f));
 
             auto camera_right = camera.getRightDirection();
             auto rotate_x = Math::Rotate((float)(0.3f * delta_y * RatationSensitivity), camera_right);
-            camera.pos = rotate_x * Vec4(camera.pos, 1.0f);
-            camera.direction = rotate_x * Vec4(camera.direction, 1.0f);
+            camera.pos = Vec3(rotate_x * Vec4(camera.pos, 1.0f));
+            camera.direction = Vec3(rotate_x * Vec4(camera.direction, 1.0f));
             camera.upDirection = Vec3(rotate_x * Vec4(camera.upDirection, 1.0f));
 
             camera.refreshView();
@@ -299,12 +299,11 @@ void CameraManipulator::orbitRotate(Vec3 start, Vec3 end)
     float angle = acos(fmin(1.0f, Math::Dot(start, end)));
     // 计算旋转轴
     Vec3 rotate_axis = Math::Normalize(Math::Cross(start, end));
-    // Vec3 world_rotate_axis = Inverse(Mat3(camera.view)) * rotate_axis;
 
     Mat4 rotate_mat = Math::Rotate(angle, rotate_axis);
 
-    camera.pos = rotate_mat * Vec4(camera.pos, 1.0f);
-    camera.direction = rotate_mat * Vec4(camera.direction, 1.0f);
+    camera.pos = Vec3(rotate_mat * Vec4(camera.pos, 1.0f));
+    camera.direction = Vec3(rotate_mat * Vec4(camera.direction, 1.0f));
     camera.upDirection = Vec3(rotate_mat * Vec4(camera.upDirection, 1.0f));
     camera.refreshView();
     syncCameraObjectTransform(camera);
@@ -384,7 +383,7 @@ Vec3 CameraManipulator::rayCastPlaneZero(double mouse_x, double mouse_y)
     //`Vec3 plane_normal = Vec3(0, 1, 0);
     Vec3 plane_normal = -camera.direction;
     Vec4 zero_plane = Vec4(plane_normal.x, plane_normal.y, plane_normal.z, 0);
-    Vec3 p0 = plane_normal * zero_plane[3];
+    Vec3 p0 = plane_normal * zero_plane.w;
     float t = (Math::Dot(plane_normal, p0) - Math::Dot(plane_normal, camera.pos) / Math::Dot(plane_normal, ray_direction));
     return Vec3(camera.pos + t * ray_direction);
 }

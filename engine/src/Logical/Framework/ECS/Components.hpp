@@ -22,10 +22,7 @@ namespace ecs
 
 		Mat4 transform() const
 		{
-			glm::qua<float> rotation_qua = glm::qua<float>(Vec3(deg2rad(rotation.x), deg2rad(rotation.y), deg2rad(rotation.z)));
-			Mat4 rotation = glm::mat4_cast(rotation_qua);
-			Mat4 result = Translate(translation) * rotation * Scale(scale);
-			return result;
+			return Math::composeMatrix(scale, rotation, translation);
 		}
 	};
 
@@ -46,20 +43,20 @@ namespace ecs
 			float roll = 0.0f;
 		} fps_params;
 
-		float originFov = deg2rad(45.0f); // 竖直fov
+		float originFov = Math::deg2rad(45.0f); // 竖直fov
 
 		float zoom = 1.0f;
 		float fov = originFov / zoom;
 		float nearPlane = 0.1f;
 		float farPlane = 1000.0f;
-		Vec3 direction = Normalize(Vec3(0.0f, -1.0f, -1.0f));
-		Vec3 upDirection = Normalize(CameraManipulator::global_up - Dot(CameraManipulator::global_up, direction) * direction); // camera 的 y 轴
+		Vec3 direction = Math::Normalize(Vec3(0.0f, -1.0f, -1.0f));
+		Vec3 upDirection = Math::Normalize(CameraManipulator::global_up - Math::Dot(CameraManipulator::global_up, direction) * direction); // camera 的 y 轴
 		Vec3 getRightDirection() const
 		{ // camera 的 x 轴
-			return Cross(direction, upDirection);
+			return Math::Cross(direction, upDirection);
 		}
 		Vec3 pos = Vec3(0.0f) - 40.0f * direction;
-		Mat4 view = lookAt(pos, pos + direction, CameraManipulator::global_up);
+		Mat4 view = Math::LookAt(pos, pos + direction, CameraManipulator::global_up);
 		Mat4 projection = projection_mode == CameraManipulator::Projection::Perspective ? Math::Perspective(fov, ASPECT_RATIO, nearPlane, farPlane) : Math::Ortho(-15.0f * ASPECT_RATIO, 15.0f * ASPECT_RATIO, -15.0f, 15.0f, nearPlane, farPlane);
 	};
 
@@ -102,15 +99,15 @@ namespace ecs
 		}
 		std::array<Mat4, 6> lightReferenceMatrix()
 		{
-			Mat4 light_projection = Perspective(deg2rad(90.0f), 1.0f, 0.1f, radius);
+			Mat4 light_projection = Math::Perspective(Math::deg2rad(90.0f), 1.0f, 0.1f, radius);
 			Vec3 light_pos = position();
 
-			Mat4 light_view_right = LookAt(light_pos, light_pos + Vec3(1.0f, 0.0f, 0.0f), Vec3(0.0f, -1.0f, 0.0f)); // 右
-			Mat4 light_view_left = LookAt(light_pos, light_pos + Vec3(-1.0f, 0.0f, 0.0f), Vec3(0.0f, -1.0f, 0.0f)); // 左
-			Mat4 light_view_up = LookAt(light_pos, light_pos + Vec3(0.0f, 1.0f, 0.0f), Vec3(0.0f, 0.0f, 1.0f));		// 上
-			Mat4 light_view_down = LookAt(light_pos, light_pos + Vec3(0.0f, -1.0f, 0.0f), Vec3(0.0f, 0.0f, -1.0f)); // 下
-			Mat4 light_view_front = LookAt(light_pos, light_pos + Vec3(0.0f, 0.0f, 1.0f), Vec3(0.0f, -1.0f, 0.0f)); // 近
-			Mat4 light_view_back = LookAt(light_pos, light_pos + Vec3(0.0f, 0.0f, -1.0f), Vec3(0.0f, -1.0f, 0.0f)); // 远
+			Mat4 light_view_right = Math::LookAt(light_pos, light_pos + Vec3(1.0f, 0.0f, 0.0f), Vec3(0.0f, -1.0f, 0.0f)); // 右
+			Mat4 light_view_left = Math::LookAt(light_pos, light_pos + Vec3(-1.0f, 0.0f, 0.0f), Vec3(0.0f, -1.0f, 0.0f)); // 左
+			Mat4 light_view_up = Math::LookAt(light_pos, light_pos + Vec3(0.0f, 1.0f, 0.0f), Vec3(0.0f, 0.0f, 1.0f));		// 上
+			Mat4 light_view_down = Math::LookAt(light_pos, light_pos + Vec3(0.0f, -1.0f, 0.0f), Vec3(0.0f, 0.0f, -1.0f)); // 下
+			Mat4 light_view_front = Math::LookAt(light_pos, light_pos + Vec3(0.0f, 0.0f, 1.0f), Vec3(0.0f, -1.0f, 0.0f)); // 近
+			Mat4 light_view_back = Math::LookAt(light_pos, light_pos + Vec3(0.0f, 0.0f, -1.0f), Vec3(0.0f, -1.0f, 0.0f)); // 远
 
 			std::array<Mat4, 6> result;
 			result[0] = (light_projection * light_view_right);
@@ -130,8 +127,8 @@ namespace ecs
 
 		Mat4 lightReferenceMatrix()
 		{
-			Mat4 light_projection = Ortho(-30.0f * ASPECT_RATIO, 30.0f * ASPECT_RATIO, -30.0f, 30.0f, 0.1f, 100.0f);
-			Mat4 light_view = LookAt(Vec3(0.0f) - direction, Vec3(0.0f), CameraManipulator::global_up);
+			Mat4 light_projection = Math::Ortho(-30.0f * ASPECT_RATIO, 30.0f * ASPECT_RATIO, -30.0f, 30.0f, 0.1f, 100.0f);
+			Mat4 light_view = Math::LookAt(Vec3(0.0f) - direction, Vec3(0.0f), CameraManipulator::global_up);
 			return light_projection * light_view;
 		}
 	};

@@ -94,7 +94,11 @@ void RhiShaderResourceBindings::setFloat4(const std::string& name, const Vec4& v
 void RhiShaderResourceBindings::setMatrix(const std::string& name, int count, const Mat4& mat_value)
 {
     Binding& binding = upsert(name, Matrix);
-    binding.matrices.assign(&mat_value, &mat_value + std::max(count, 0));
+    const Mat4* matrices = &mat_value;
+    binding.matrix_values.resize(static_cast<std::size_t>(std::max(count, 0)) * Mat4::element_count);
+    float* destination = binding.matrix_values.data();
+    for (int i = 0; i < count; ++i)
+        destination = std::copy_n(matrices[i].data(), Mat4::element_count, destination);
 }
 
 void RhiShaderResourceBindings::setTexture(const std::string& name, int texture_unit, RhiTexture* texture)
@@ -121,7 +125,7 @@ RhiShaderResourceBindings::Binding& RhiShaderResourceBindings::upsert(const std:
     if (it != m_bindings.end())
     {
         it->type = type;
-        it->matrices.clear();
+        it->matrix_values.clear();
         return *it;
     }
 

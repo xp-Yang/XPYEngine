@@ -2,6 +2,7 @@
 #define Bone_hpp
 
 #include "Base/Math/Math.hpp"
+#include <cassert>
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
@@ -14,7 +15,7 @@ struct KeyPosition
 
 struct KeyRotation
 {
-    glm::quat orientation;
+    Quat orientation;
     float timeStamp;
 };
 
@@ -34,7 +35,7 @@ private:
     int m_NumRotations;
     int m_NumScalings;
 
-    glm::mat4 m_LocalTransform;
+    Mat4 m_LocalTransform;
     std::string m_Name;
     int m_ID;
 
@@ -93,13 +94,13 @@ public:
     tranformations*/
     void onUpdate(float animationTime)
     {
-        glm::mat4 translation = InterpolatePosition(animationTime);
-        glm::mat4 rotation = InterpolateRotation(animationTime);
-        glm::mat4 scale = InterpolateScaling(animationTime);
+        Mat4 translation = InterpolatePosition(animationTime);
+        Mat4 rotation = InterpolateRotation(animationTime);
+        Mat4 scale = InterpolateScaling(animationTime);
         m_LocalTransform = translation * rotation * scale;
     }
 
-    glm::mat4 GetLocalTransform() { return m_LocalTransform; }
+    Mat4 GetLocalTransform() { return m_LocalTransform; }
     std::string GetBoneName() const { return m_Name; }
     int GetBoneID() { return m_ID; }
 
@@ -145,48 +146,44 @@ private:
 
     /*figures out which position keys to interpolate b/w and performs the interpolation
     and returns the translation matrix*/
-    glm::mat4 InterpolatePosition(float animationTime)
+    Mat4 InterpolatePosition(float animationTime)
     {
         if (1 == m_NumPositions)
-            return glm::translate(glm::mat4(1.0f), m_Positions[0].position);
+            return Math::Translate(m_Positions[0].position);
 
         int last = GetPositionIndex(animationTime);
         int next = last + 1;
         float t = (animationTime - m_Positions[last].timeStamp) / (m_Positions[next].timeStamp - m_Positions[last].timeStamp);
         Vec3 finalPosition = Math::lerp(m_Positions[last].position, m_Positions[next].position, t);
-        return glm::translate(glm::mat4(1.0f), finalPosition);
+        return Math::Translate(finalPosition);
     }
 
     /*figures out which rotations keys to interpolate b/w and performs the interpolation
     and returns the rotation matrix*/
-    glm::mat4 InterpolateRotation(float animationTime)
+    Mat4 InterpolateRotation(float animationTime)
     {
         if (1 == m_NumRotations)
-        {
-            auto rotation = glm::normalize(m_Rotations[0].orientation);
-            return glm::toMat4(rotation);
-        }
+            return Math::ToMatrix(Math::Normalize(m_Rotations[0].orientation));
 
         int last = GetRotationIndex(animationTime);
         int next = last + 1;
         float t = (animationTime - m_Rotations[last].timeStamp) / (m_Rotations[next].timeStamp - m_Rotations[last].timeStamp);
-        glm::quat finalRotation = glm::slerp(m_Rotations[last].orientation, m_Rotations[next].orientation, t);
-        finalRotation = glm::normalize(finalRotation);
-        return glm::toMat4(finalRotation);
+        const Quat finalRotation = Math::Slerp(m_Rotations[last].orientation, m_Rotations[next].orientation, t);
+        return Math::ToMatrix(finalRotation);
     }
 
     /*figures out which scaling keys to interpolate b/w and performs the interpolation
     and returns the scale matrix*/
-    glm::mat4 InterpolateScaling(float animationTime)
+    Mat4 InterpolateScaling(float animationTime)
     {
         if (1 == m_NumScalings)
-            return glm::scale(glm::mat4(1.0f), m_Scales[0].scale);
+            return Math::Scale(m_Scales[0].scale);
 
         int last = GetScaleIndex(animationTime);
         int next = last + 1;
         float t = (animationTime - m_Scales[last].timeStamp) / (m_Scales[next].timeStamp - m_Scales[last].timeStamp);
         Vec3 finalScale = Math::lerp(m_Scales[last].scale, m_Scales[next].scale, t);
-        return glm::scale(glm::mat4(1.0f), finalScale);
+        return Math::Scale(finalScale);
     }
 
 };

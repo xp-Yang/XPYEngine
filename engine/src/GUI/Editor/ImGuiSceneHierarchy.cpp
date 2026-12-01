@@ -302,7 +302,7 @@ ImGuiSceneHierarchy::ImGuiSceneHierarchy(ImGuiEditor* parent)
 
         if (changed) {
             if (is_dimension_3) {
-                inst.getValue<Vec3&>() = values;
+                inst.getValue<Vec3&>() = Vec3(values);
             }
             if (is_dimension_4) {
                 inst.getValue<Vec4&>() = values;

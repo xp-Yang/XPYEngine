@@ -28,7 +28,7 @@ void SSAOPass::generateKernel()
             random_floats(generator) * 2.0f - 1.0f,
             random_floats(generator) * 2.0f - 1.0f,
             random_floats(generator));
-        sample = glm::normalize(sample);
+        sample = Math::Normalize(sample);
         sample *= random_floats(generator);
 
         // 让样本向原点聚集（近处遮蔽更密集）。

@@ -388,7 +388,7 @@ public:
         float values[4]{ 0.f, 0.f, 0.f, 0.f };
         int texture_unit{ 0 };
         RhiTexture* texture{ nullptr };
-        std::vector<Mat4> matrices;
+        std::vector<float> matrix_values;
     };
 
     void clear();

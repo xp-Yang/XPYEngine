@@ -40,8 +40,8 @@ RenderAABB localBoundsOfMesh(const Mesh& mesh)
     {
         if (vertex_index < 0 || vertex_index >= static_cast<int>(vertices.size()))
             return;
-        bounds.min = glm::min(bounds.min, vertices[vertex_index].position);
-        bounds.max = glm::max(bounds.max, vertices[vertex_index].position);
+        bounds.min = Math::Min(bounds.min, vertices[vertex_index].position);
+        bounds.max = Math::Max(bounds.max, vertices[vertex_index].position);
         bounds.valid = true;
     };
 

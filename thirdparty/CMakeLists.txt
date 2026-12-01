@@ -42,13 +42,6 @@ if(NOT TARGET spdlog)
     set_target_properties(spdlog PROPERTIES FOLDER ${third_party_folder}/spdlog)
 endif()
 
-#glm
-if(NOT TARGET glm)
-	option(BUILD_STATIC_LIBS "" ON)
-	add_subdirectory(glm)
-	set_target_properties(glm_static PROPERTIES FOLDER ${third_party_folder}/glm)
-endif()
-
 #glfw
 if(NOT TARGET glfw)
 	option(GLFW_BUILD_EXAMPLES "" OFF)

@@ -102,11 +102,11 @@ void OpenGLCommandBuffer::setShaderResources(RhiShaderResourceBindings* bindings
                 glUniform4f(location, binding.values[0], binding.values[1], binding.values[2], binding.values[3]);
             break;
         case RhiShaderResourceBindings::Matrix:
-            if (location != -1 && !binding.matrices.empty())
+            if (location != -1 && !binding.matrix_values.empty())
                 glUniformMatrix4fv(location,
-                                   static_cast<GLsizei>(binding.matrices.size()),
+                                   static_cast<GLsizei>(binding.matrix_values.size() / Mat4::element_count),
                                    GL_FALSE,
-                                   &(binding.matrices[0][0].x));
+                                   binding.matrix_values.data());
             break;
         case RhiShaderResourceBindings::Texture2D:
             glActiveTexture(GL_TEXTURE0 + binding.texture_unit);

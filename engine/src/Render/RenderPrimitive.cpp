@@ -88,8 +88,8 @@ RenderAABB transformRenderAABB(const RenderAABB& bounds, const Mat4& matrix)
     {
         const Vec4 transformed = matrix * Vec4(corner, 1.0f);
         const Vec3 point = Vec3(transformed) / transformed.w;
-        result.min = glm::min(result.min, point);
-        result.max = glm::max(result.max, point);
+        result.min = Math::Min(result.min, point);
+        result.max = Math::Max(result.max, point);
     }
     return result;
 }

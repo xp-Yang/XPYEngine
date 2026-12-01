@@ -1,6 +1,7 @@
 #ifndef Math_hpp
 #define Math_hpp
 
+#include <cfloat>
 #include <cmath>
 #include <random>
 #include <array>

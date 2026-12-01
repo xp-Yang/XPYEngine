@@ -46,7 +46,6 @@ target_link_libraries(${LIB_NAME}
 	PUBLIC imgui
 	PUBLIC spdlog
 	PUBLIC json11
-	PUBLIC glm
 	PUBLIC TinyReflection
 	PRIVATE glfw
 	PRIVATE assimp)

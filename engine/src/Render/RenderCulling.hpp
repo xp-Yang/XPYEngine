@@ -87,7 +87,7 @@ namespace RenderCulling
         if (!bounds.valid)
             return true;
 
-        const Vec3 closest = glm::clamp(center, bounds.min, bounds.max);
+        const Vec3 closest = Math::Clamp(center, bounds.min, bounds.max);
         const Vec3 delta = closest - center;
         return Math::Dot(delta, delta) <= radius * radius;
     }

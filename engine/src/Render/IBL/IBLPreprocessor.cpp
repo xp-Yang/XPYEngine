@@ -2,12 +2,9 @@
 
 #include "Render/RHI/OpenGL/rhi_opengl.hpp" // glad/glad.h
 #include "Base/Logger/Logger.hpp"
+#include "Base/Math/Matrix.hpp"
 
 #include "stb_image.h"
-
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 
 #include <array>
 #include <cmath>
@@ -263,9 +260,9 @@ GLuint linkProgram(const char* vs_src, const char* fs_src)
     return prog;
 }
 
-void setMat4(GLuint prog, const char* name, const glm::mat4& m)
+void setMat4(GLuint prog, const char* name, const Mat4& m)
 {
-    glUniformMatrix4fv(glGetUniformLocation(prog, name), 1, GL_FALSE, glm::value_ptr(m));
+    glUniformMatrix4fv(glGetUniformLocation(prog, name), 1, GL_FALSE, m.data());
 }
 void setInt(GLuint prog, const char* name, int v)
 {
@@ -340,14 +337,14 @@ struct CaptureGeometry {
     }
 };
 
-const glm::mat4 kCaptureProjection = glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f);
-const std::array<glm::mat4, 6> kCaptureViews = {
-    glm::lookAt(glm::vec3(0.0f), glm::vec3( 1,  0,  0), glm::vec3(0, -1,  0)),
-    glm::lookAt(glm::vec3(0.0f), glm::vec3(-1,  0,  0), glm::vec3(0, -1,  0)),
-    glm::lookAt(glm::vec3(0.0f), glm::vec3( 0,  1,  0), glm::vec3(0,  0,  1)),
-    glm::lookAt(glm::vec3(0.0f), glm::vec3( 0, -1,  0), glm::vec3(0,  0, -1)),
-    glm::lookAt(glm::vec3(0.0f), glm::vec3( 0,  0,  1), glm::vec3(0, -1,  0)),
-    glm::lookAt(glm::vec3(0.0f), glm::vec3( 0,  0, -1), glm::vec3(0, -1,  0)),
+const Mat4 kCaptureProjection = Math::Perspective(Math::deg2rad(90.0f), 1.0f, 0.1f, 10.0f);
+const std::array<Mat4, 6> kCaptureViews = {
+    Math::LookAt(Vec3(0.0f), Vec3( 1,  0,  0), Vec3(0, -1,  0)),
+    Math::LookAt(Vec3(0.0f), Vec3(-1,  0,  0), Vec3(0, -1,  0)),
+    Math::LookAt(Vec3(0.0f), Vec3( 0,  1,  0), Vec3(0,  0,  1)),
+    Math::LookAt(Vec3(0.0f), Vec3( 0, -1,  0), Vec3(0,  0, -1)),
+    Math::LookAt(Vec3(0.0f), Vec3( 0,  0,  1), Vec3(0, -1,  0)),
+    Math::LookAt(Vec3(0.0f), Vec3( 0,  0, -1), Vec3(0, -1,  0)),
 };
 
 RhiTexture* makeCube(RhiTexture::Format format, int size, bool mipmapped)

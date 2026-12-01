@@ -12,10 +12,10 @@ static std::shared_ptr<Texture> makeRoleColorTexture(const Color4 &color)
         return texture;
     }
 
-    const unsigned char r = static_cast<unsigned char>(std::clamp(color.r, 0.0f, 1.0f) * 255.0f);
-    const unsigned char g = static_cast<unsigned char>(std::clamp(color.g, 0.0f, 1.0f) * 255.0f);
-    const unsigned char b = static_cast<unsigned char>(std::clamp(color.b, 0.0f, 1.0f) * 255.0f);
-    const unsigned char a = static_cast<unsigned char>(std::clamp(color.a, 0.0f, 1.0f) * 255.0f);
+    const unsigned char r = static_cast<unsigned char>(std::clamp(color.x, 0.0f, 1.0f) * 255.0f);
+    const unsigned char g = static_cast<unsigned char>(std::clamp(color.y, 0.0f, 1.0f) * 255.0f);
+    const unsigned char b = static_cast<unsigned char>(std::clamp(color.z, 0.0f, 1.0f) * 255.0f);
+    const unsigned char a = static_cast<unsigned char>(std::clamp(color.w, 0.0f, 1.0f) * 255.0f);
 
     const int pixel_count = texture->width * texture->height;
     for (int i = 0; i < pixel_count; ++i)
@@ -208,7 +208,7 @@ void GcodePreview::renderGui()
             float icon_size = ImGui::CalcTextSize("A").y - 2.0f;
             ImDrawList *draw_list = ImGui::GetWindowDrawList();
             draw_list->AddRectFilled({icon_pos.x, icon_pos.y + 1.f}, {icon_pos.x + icon_size, icon_pos.y + icon_size + 1.f},
-                                     ImGui::GetColorU32({color[0], color[1], color[2], color[3]}));
+                                     ImGui::GetColorU32({color.x, color.y, color.z, color.w}));
 
             ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(20.0, 6.0));
 
